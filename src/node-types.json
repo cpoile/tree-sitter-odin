@@ -1996,10 +1996,6 @@
           "named": true
         },
         {
-          "type": "named_type",
-          "named": true
-        },
-        {
           "type": "parameters",
           "named": true
         },
@@ -2059,10 +2055,6 @@
         },
         {
           "type": "calling_convention",
-          "named": true
-        },
-        {
-          "type": "named_type",
           "named": true
         },
         {

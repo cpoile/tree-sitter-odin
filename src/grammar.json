@@ -452,17 +452,8 @@
                     ]
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "named_type"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "type"
                   },
                   {
                     "type": "CHOICE",

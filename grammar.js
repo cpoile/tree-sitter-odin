@@ -137,7 +137,7 @@ module.exports = grammar({
       optional(seq(
         '->',
         optional($.tag),
-        choice($.type, $.named_type),
+        $.type,
         optional($.tag),
       )),
       optional($.where_clause),

@@ -120,3 +120,39 @@ multi :: proc() -> (int, bool, string) {}
           (type (identifier))
           (type (identifier))))
       (block))))
+
+====================
+Procedure return types in struct fields
+====================
+
+Game_API :: struct {
+    init: proc() -> rawptr,
+    memory_size: proc() -> int,
+    shutdown: proc(mem: rawptr),
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (field
+      (identifier)
+      (type
+        (procedure_type
+          (parameters)
+          (type (identifier)))))
+    (field
+      (identifier)
+      (type
+        (procedure_type
+          (parameters)
+          (type (identifier)))))
+    (field
+      (identifier)
+      (type
+        (procedure_type
+          (parameters
+            (parameter
+              (identifier)
+              (type (identifier)))))))))
