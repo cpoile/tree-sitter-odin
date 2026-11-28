@@ -5516,97 +5516,102 @@
       ]
     },
     "type": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "identifier"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "pointer_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "variadic_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "array_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "map_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "union_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "bit_set_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "matrix_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "field_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "tuple_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "struct_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "enum_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "bit_field_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "constant_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "specialized_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_procedure_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "distinct_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "empty_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "polymorphic_type"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "conditional_type"
-          },
-          {
-            "type": "STRING",
-            "value": "..."
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "pointer_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "variadic_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "array_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "map_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "union_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "bit_set_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "matrix_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "field_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "tuple_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "struct_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "enum_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "bit_field_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "constant_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "specialized_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_procedure_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "distinct_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "empty_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "polymorphic_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "conditional_type"
+              },
+              {
+                "type": "STRING",
+                "value": "..."
+              }
+            ]
           }
-        ]
-      }
+        }
+      ]
     },
     "pointer_type": {
       "type": "PREC_LEFT",
@@ -7754,6 +7759,14 @@
     ],
     [
       "_expression_no_tag",
+      "struct"
+    ],
+    [
+      "type",
+      "named_type"
+    ],
+    [
+      "type",
       "struct"
     ]
   ],

@@ -80,3 +80,43 @@ Build Tags
 
 (source_file
   (build_tag))
+
+====================
+Named and unnamed procedure results
+====================
+
+load_game_api :: proc(copy_num: int) -> (Game_API, bool) {}
+coords :: proc() -> (x, y: int) {}
+multi :: proc() -> (int, bool, string) {}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter (identifier) (type (identifier))))
+      (type
+        (tuple_type
+          (type (identifier))
+          (type (identifier))))
+      (block)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (type
+        (tuple_type
+          (named_type (identifier) (identifier) (type (identifier)))))
+      (block)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (type
+        (tuple_type
+          (type (identifier))
+          (type (identifier))
+          (type (identifier))))
+      (block))))

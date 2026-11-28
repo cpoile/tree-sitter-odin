@@ -41,6 +41,10 @@ module.exports = grammar({
     [$.array_type],
     // lol: size_of(Map_Cell(T){}.data) / size_of(T) when size_of(T) > 0 else 1
     [$._expression_no_tag, $.struct],
+    // A comma after an identifier can continue a tuple or a group of names.
+    [$.type, $.named_type],
+    // An identifier followed by parentheses can also start a compound literal.
+    [$.type, $.struct],
   ],
 
   externals: $ => [
@@ -697,29 +701,31 @@ module.exports = grammar({
 
     address: $ => seq($.expression, '^'),
 
-    type: $ => prec.right(choice(
+    type: $ => choice(
       $.identifier,
-      $.pointer_type,
-      $.variadic_type,
-      $.array_type,
-      $.map_type,
-      $.union_type,
-      $.bit_set_type,
-      $.matrix_type,
-      $.field_type,
-      $.tuple_type,
-      $.struct_type,
-      $.enum_type,
-      $.bit_field_type,
-      $.constant_type,
-      $.specialized_type,
-      $._procedure_type,
-      $.distinct_type,
-      $.empty_type,
-      $.polymorphic_type,
-      $.conditional_type,
-      '...',
-    )),
+      prec.right(choice(
+        $.pointer_type,
+        $.variadic_type,
+        $.array_type,
+        $.map_type,
+        $.union_type,
+        $.bit_set_type,
+        $.matrix_type,
+        $.field_type,
+        $.tuple_type,
+        $.struct_type,
+        $.enum_type,
+        $.bit_field_type,
+        $.constant_type,
+        $.specialized_type,
+        $._procedure_type,
+        $.distinct_type,
+        $.empty_type,
+        $.polymorphic_type,
+        $.conditional_type,
+        '...',
+      )),
+    ),
 
     pointer_type: $ => prec.left(seq('^', $.type)),
 
