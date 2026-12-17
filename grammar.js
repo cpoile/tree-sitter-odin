@@ -243,7 +243,7 @@ module.exports = grammar({
       optional($.attributes),
       commaSep1($.expression),
       ':=',
-      commaSep1($.expression),
+      commaSep1(rhs($)),
       optional(','),
     ),
 
@@ -262,7 +262,7 @@ module.exports = grammar({
       $.type,
       ':',
       optional($.tag),
-      $.expression,
+      value($),
     )),
 
     foreign_block: $ => seq(
@@ -317,7 +317,7 @@ module.exports = grammar({
       optional($.tag),
       $.type,
       optional($.identifier),
-      optional(seq('=', $.expression)),
+      optional(seq('=', value($))),
     ),
 
 
@@ -326,7 +326,7 @@ module.exports = grammar({
       optional('using'),
       $.identifier,
       ':=',
-      $.expression,
+      value($),
     ),
 
     polymorphic_parameters: $ => seq(
@@ -381,7 +381,7 @@ module.exports = grammar({
       commaSep1($.expression),
       choice('=', ':='),
       optional($.tag),
-      commaSep1($.expression),
+      commaSep1(rhs($)),
     )),
 
     update_statement: $ => seq(
@@ -502,7 +502,7 @@ module.exports = grammar({
 
     switch_case: $ => seq(
       'case',
-      commaSep(field('condition', $.expression)),
+      commaSep(field('condition', value($))),
       ':',
       sep(seq(optional($.tag), $.statement), $._separator),
     ),
@@ -521,8 +521,8 @@ module.exports = grammar({
       ':',
       optional($.tag),
       choice(
-        seq($.type, optional(seq(choice('=', ':'), commaSep1($.expression)))),
-        seq('=', commaSep1($.expression)),
+        seq($.type, optional(seq(choice('=', ':'), commaSep1(value($))))),
+        seq('=', commaSep1(value($))),
       ),
     )),
 
@@ -530,7 +530,7 @@ module.exports = grammar({
       'return',
       optional($.tag),
       optional(seq(
-        commaExternalSep1($.expression, $),
+        commaExternalSep1(rhs($), $),
         optional(','),
       )),
     )),
@@ -544,9 +544,9 @@ module.exports = grammar({
 
     using_statement: $ => seq('using', $.expression),
 
+    // Keep procedures and inline assembly calls in value positions rather than
+    // general expressions to avoid multiplying their states across operators.
     expression: $ => prec.left(choice(
-      $.procedure,
-      $.asm_expression,
       $._expression_no_tag,
       $.tag,
     )),
@@ -588,6 +588,10 @@ module.exports = grammar({
       seq('{', commaSep1($.identifier), optional(','), '}'),
       seq($.parameters, optional(seq('->', $.type)), optional($.asm_operands), $.asm_body),
     )),
+    _asm_call: $ => seq(
+      field('function', $.asm_expression),
+      callArgs($),
+    ),
     asm_body: $ => seq('{', repeat($._asm_item), '}'),
     asm_operands: $ => seq('[', repeat($._asm_item), ']'),
     _asm_item: $ => choice(
@@ -658,16 +662,8 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec.left(PREC.CALL, seq(
-      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag, $.procedure, $.asm_expression)),
-      '(',
-      optional(seq(
-        commaSep1(seq(
-          field('argument', choice($.expression, $.struct_type, $.union_type, $.constant_type)),
-          optional(seq('=', $.expression)),
-        )),
-        optional(','),
-      )),
-      ')',
+      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag)),
+      callArgs($),
     )),
 
     selector_call_expression: $ => prec.left(PREC.CALL, seq(
@@ -717,7 +713,7 @@ module.exports = grammar({
 
     variadic_expression: $ => prec.left(PREC.VARIADIC, seq('..', $.expression)),
 
-    parenthesized_expression: $ => seq('(', optional($.tag), $.expression, ')'),
+    parenthesized_expression: $ => seq('(', optional($.tag), value($), ')'),
 
     or_return_expression: $ => seq($.expression, 'or_return'),
 
@@ -841,7 +837,7 @@ module.exports = grammar({
 
     polymorphic_type: $ => prec(PREC.TYPE_CALL, seq(
       choice($.identifier, $.field_type), '(',
-      commaSep1(seq(optional(seq($.identifier, '=')), choice($.expression, $.constant_type))),
+      commaSep1(seq(optional(seq($.identifier, '=')), choice(value($), $.constant_type))),
       optional(','), ')',
     )),
 
@@ -923,10 +919,10 @@ module.exports = grammar({
     ),
 
     struct_field: $ => prec.right(seq(
-      $.expression,
+      value($),
       optional(seq(
         '=',
-        $.expression,
+        value($),
       )),
     )),
 
@@ -1084,4 +1080,26 @@ function sep(rule, sep) {
  */
 function sep1(rule, sep) {
   return seq(rule, repeat(seq(sep, rule)));
+}
+
+function value($) {
+  return choice($.expression, $.procedure);
+}
+
+function rhs($) {
+  return choice($.expression, $.procedure, alias($._asm_call, $.call_expression));
+}
+
+function callArgs($) {
+  return seq(
+    '(',
+    optional(seq(
+      commaSep1(seq(
+        field('argument', choice(value($), $.struct_type, $.union_type, $.constant_type)),
+        optional(seq('=', value($))),
+      )),
+      optional(','),
+    )),
+    ')',
+  );
 }

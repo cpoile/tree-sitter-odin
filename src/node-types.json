@@ -194,10 +194,6 @@
         "named": true
       },
       {
-        "type": "asm_expression",
-        "named": true
-      },
-      {
         "type": "binary_expression",
         "named": true
       },
@@ -263,10 +259,6 @@
       },
       {
         "type": "pointer_type",
-        "named": true
-      },
-      {
-        "type": "procedure",
         "named": true
       },
       {
@@ -733,6 +725,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "procedure",
+          "named": true
         }
       ]
     }
@@ -1043,6 +1039,10 @@
             "named": true
           },
           {
+            "type": "procedure",
+            "named": true
+          },
+          {
             "type": "struct_type",
             "named": true
           },
@@ -1141,10 +1141,6 @@
             "named": true
           },
           {
-            "type": "procedure",
-            "named": true
-          },
-          {
             "type": "range_expression",
             "named": true
           },
@@ -1185,6 +1181,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "procedure",
           "named": true
         }
       ]
@@ -1283,6 +1283,10 @@
           "named": true
         },
         {
+          "type": "procedure",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -1329,6 +1333,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "procedure",
           "named": true
         }
       ]
@@ -2062,6 +2070,10 @@
           "named": true
         },
         {
+          "type": "procedure",
+          "named": true
+        },
+        {
           "type": "procedure_type",
           "named": true
         },
@@ -2105,6 +2117,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "procedure",
           "named": true
         }
       ]
@@ -2167,6 +2183,10 @@
         {
           "type": "field_type",
           "named": true
+        },
+        {
+          "type": "procedure",
+          "named": true
         }
       ]
     }
@@ -2226,11 +2246,19 @@
       "required": true,
       "types": [
         {
+          "type": "asm_expression",
+          "named": true
+        },
+        {
           "type": "attributes",
           "named": true
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "procedure",
           "named": true
         }
       ]
@@ -2292,6 +2320,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "procedure",
           "named": true
         }
       ]
@@ -2498,6 +2530,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "procedure",
+          "named": true
         }
       ]
     }
@@ -2555,6 +2591,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "procedure",
             "named": true
           }
         ]
@@ -3071,6 +3111,10 @@
           "named": true
         },
         {
+          "type": "procedure",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -3091,6 +3135,10 @@
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "procedure",
           "named": true
         }
       ]
