@@ -2444,10 +2444,6 @@
         {
           "type": "struct_type",
           "named": true
-        },
-        {
-          "type": "tag",
-          "named": true
         }
       ]
     }

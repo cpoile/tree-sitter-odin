@@ -38,18 +38,11 @@ module.exports = grammar({
   name: 'odin',
 
   conflicts: $ => [
-    [$.struct_declaration, $.struct_type],
     // Modifiers can belong to an enclosing statement or its operand.
     [$.matrix],
-    [$.procedure_declaration, $.call_expression],
-    [$.using_statement, $.assignment_statement],
-    [$.struct],
     [$.matrix_type],
-    [$._expression_no_tag, $.struct, $.call_expression],
     [$.pointer_type],
     [$.bit_set_type, $.bit_set],
-    [$._expression_no_tag, $.type],
-    [$._expression_no_tag, $.type, $.struct],
     [$.type, $.field],
     [$.type_expression, $.specialized_type],
     [$.procedure, $._procedure_type],
@@ -59,8 +52,6 @@ module.exports = grammar({
     [$._expression_no_tag, $.struct],
     // A comma after an identifier can continue a tuple or a group of names.
     [$.type, $.named_type],
-    // An identifier followed by parentheses can also start a compound literal.
-    [$.type, $.struct],
   ],
 
   externals: $ => [
@@ -773,7 +764,7 @@ module.exports = grammar({
     _dynamic_size: $ => seq('dynamic', optional(seq(';', choice($.constant_type, $.expression)))),
 
     array_type: $ => prec(1, seq(
-      optional($.tag),
+      optional(prec.dynamic(1, $.tag)),
       '[',
       optional(seq(optional('$'), choice($._dynamic_size, '^', '?', $.expression))),
       ']',
@@ -872,7 +863,7 @@ module.exports = grammar({
 
     struct: $ => seq(
       optional(choice(
-        seq(optional($.tag), $.array_type),
+        $.array_type,
         $.parenthesized_expression,
         $.struct_type,
         $.identifier, $.field_identifier, $.call_expression,
@@ -996,11 +987,6 @@ module.exports = grammar({
 
     _raw_string_content: _ => token.immediate(prec(1, /[^`]+/)),
 
-    _escape_sequence: $ => choice(
-      prec(2, token.immediate(seq('\\', /[^abfnrtvxu'\"\\\?]/))),
-      prec(1, $.escape_sequence),
-    ),
-
     escape_sequence: _ => token.immediate(seq(
       '\\',
       choice(
@@ -1027,12 +1013,6 @@ module.exports = grammar({
     identifier: _ => /[_\p{XID_Start}][_\p{XID_Continue}]*/u,
 
     field_identifier: $ => prec(-1, seq($.identifier, repeat1(seq('.', $.identifier)))),
-
-    keyword_identifier: _ => prec(-3, choice(
-      'nil',
-      'false',
-      'true',
-    )),
 
     _separator: $ => choice(
       $._newline,

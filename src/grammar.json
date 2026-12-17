@@ -6448,8 +6448,12 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "tag"
+                "type": "PREC_DYNAMIC",
+                "value": 1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "tag"
+                }
               },
               {
                 "type": "BLANK"
@@ -7502,25 +7506,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "tag"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_type"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "array_type"
                 },
                 {
                   "type": "SYMBOL",
@@ -8196,39 +8183,6 @@
         }
       }
     },
-    "_escape_sequence": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "PREC",
-          "value": 2,
-          "content": {
-            "type": "IMMEDIATE_TOKEN",
-            "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "\\"
-                },
-                {
-                  "type": "PATTERN",
-                  "value": "[^abfnrtvxu'\\\"\\\\\\?]"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "type": "PREC",
-          "value": 1,
-          "content": {
-            "type": "SYMBOL",
-            "name": "escape_sequence"
-          }
-        }
-      ]
-    },
     "escape_sequence": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
@@ -8358,27 +8312,6 @@
         ]
       }
     },
-    "keyword_identifier": {
-      "type": "PREC",
-      "value": -3,
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "nil"
-          },
-          {
-            "type": "STRING",
-            "value": "false"
-          },
-          {
-            "type": "STRING",
-            "value": "true"
-          }
-        ]
-      }
-    },
     "_separator": {
       "type": "CHOICE",
       "members": [
@@ -8438,30 +8371,10 @@
   ],
   "conflicts": [
     [
-      "struct_declaration",
-      "struct_type"
-    ],
-    [
       "matrix"
     ],
     [
-      "procedure_declaration",
-      "call_expression"
-    ],
-    [
-      "using_statement",
-      "assignment_statement"
-    ],
-    [
-      "struct"
-    ],
-    [
       "matrix_type"
-    ],
-    [
-      "_expression_no_tag",
-      "struct",
-      "call_expression"
     ],
     [
       "pointer_type"
@@ -8469,15 +8382,6 @@
     [
       "bit_set_type",
       "bit_set"
-    ],
-    [
-      "_expression_no_tag",
-      "type"
-    ],
-    [
-      "_expression_no_tag",
-      "type",
-      "struct"
     ],
     [
       "type",
@@ -8501,10 +8405,6 @@
     [
       "type",
       "named_type"
-    ],
-    [
-      "type",
-      "struct"
     ]
   ],
   "precedences": [],
