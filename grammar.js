@@ -386,7 +386,7 @@ module.exports = grammar({
 
     update_statement: $ => seq(
       commaSep1($.expression),
-      choice('+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '||=', '&&=', '&~='),
+      choice('+=', '-=', '*=', '/=', '%=', '%%=', '&=', '|=', '^=', '<<=', '>>=', '||=', '&&=', '&~='),
       commaSep1($.expression),
     ),
 
@@ -569,7 +569,7 @@ module.exports = grammar({
     ),
 
     unary_expression: $ => prec.right(PREC.UNARY, seq(
-      field('operator', choice('+', '-', '~', '!', '&')),
+      field('operator', choice('+', '-', '~', '!', '&', '**')),
       field('argument', $.expression),
     )),
 
@@ -815,7 +815,7 @@ module.exports = grammar({
       '}',
     ),
 
-    named_type: $ => prec.right(seq(commaSep1($.identifier), ':', $.type, optional(seq('=', $.literal)))),
+    named_type: $ => prec.right(seq(commaSep1($.identifier), ':', $.type, optional(seq('=', $.expression)))),
 
     default_type: $ => seq($.identifier, ':=', $.expression),
 
@@ -914,21 +914,33 @@ module.exports = grammar({
     )),
 
     number: _ => {
-      const decimal = /[0-9][0-9_]*[ijk]?/;
+      const decimal = /(?:0d)?[0-9][0-9_]*[ijk]?/;
       const hex = /0[xh][0-9a-fA-F_]+[ijk]?/;
-      const octal = /0o[0-7][0-7]*[ijk]?/;
-      const binary = /0b[01][01_]*[ijk]?/;
+      const octal = /0o_*[0-7][0-7_]*[ijk]?/;
+      const binary = /0b_*[01][01_]*[ijk]?/;
       // no float
 
       return token(choice(
-        seq(optional('-'), decimal),
-        seq(optional('-'), hex),
-        seq(optional('-'), octal),
-        seq(optional('-'), binary),
+        decimal,
+        hex,
+        /0z[0-9a-bA-B][0-9a-bA-B_]*/,
+        octal,
+        binary,
       ));
     },
 
-    string: $ => choice($._string_literal, $._raw_string_literal),
+    string: $ => choice(
+      $._string_literal, $._raw_string_literal,
+      seq('"""', repeat(choice(
+        alias(token.immediate(/[^"\\]+/), $.string_content),
+        alias(token.immediate('"'), $.string_content),
+        $.escape_sequence,
+      )), '"""'),
+      seq('```', repeat(choice(
+        alias(token.immediate(/[^`]+/), $.string_content),
+        alias(token.immediate('`'), $.string_content),
+      )), '```'),
+    ),
 
     _string_literal: $ => seq(
       '"',

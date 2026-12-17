@@ -1,0 +1,80 @@
+==================
+Multiline strings
+==================
+
+text :: """
+line "one" and \"two\"
+"""
+raw :: ```
+a `quote` // raw
+```
+
+---
+
+(source_file
+  (const_declaration
+    (identifier)
+    (string
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)))
+  (const_declaration
+    (identifier)
+    (string
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content))))
+
+==================
+Numbers and operators
+==================
+
+f :: proc() {
+    x := 0o777_777 + 0zAB + 0d99 + -1_200e-3 + 1e308i
+    x %%= 5
+    a, b := **point
+    for i in 1..<3 {}
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (assignment_statement
+          (identifier)
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (binary_expression
+                  (number)
+                  (number))
+                (number))
+              (unary_expression
+                (float)))
+            (float)))
+        (update_statement
+          (identifier)
+          (number))
+        (assignment_statement
+          (identifier)
+          (identifier)
+          (unary_expression
+            (identifier)))
+        (for_statement
+          (identifier)
+          (range_expression
+            (number)
+            (number))
+          (block))))))

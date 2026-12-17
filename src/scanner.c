@@ -25,6 +25,14 @@ unsigned tree_sitter_odin_external_scanner_serialize(void *payload, char *buffer
 
 void tree_sitter_odin_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {}
 
+static bool decimal_digits(TSLexer *lexer) {
+    if (lexer->lookahead < '0' || lexer->lookahead > '9') return false;
+    do {
+        advance(lexer);
+    } while ((lexer->lookahead >= '0' && lexer->lookahead <= '9') || lexer->lookahead == '_');
+    return true;
+}
+
 bool tree_sitter_odin_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[FLOAT]) {
         while (iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
@@ -37,100 +45,28 @@ bool tree_sitter_odin_external_scanner_scan(void *payload, TSLexer *lexer, const
             }
         }
 
-        // basically, -? [0-9]+ \. [0-9]*, BUT a second . after isnt allowed
-        // cuz it could be ..< operator,
-        // it can have an i at the end for imaginary numbers
-        // and exponents, [eE][+-]?[0-9]+, imaginary comes after
-
-        // needs ONE of these two to be float
-        bool found_decimal = false;
-        bool found_exponent = false;
-        bool found_number_before_decimal = false;
-        bool found_number_after_decimal = false;
-        bool found_number_after_expontent = false;
-        for (int i = 0;; i++) {
-            switch (lexer->lookahead) {
-                case '.':
-                    if ((found_decimal || found_exponent) &&
-                        (found_number_after_decimal || found_number_before_decimal)) {
-                        lexer->result_symbol = FLOAT;
-                        lexer->mark_end(lexer);
-                        return true;
-                    } else {
-                        lexer->mark_end(lexer);
-                        found_decimal = true;
-                        advance(lexer);
-                        if (lexer->lookahead == '.') {
-                            advance(lexer);
-                            goto newline;
-                        }
-                        lexer->mark_end(lexer);
-                        if (!isdigit(lexer->lookahead) && (found_number_after_decimal || found_number_before_decimal)) {
-                            lexer->result_symbol = FLOAT;
-                            return true;
-                        }
-                    }
-                    break;
-                case 'i':
-                case 'j':
-                case 'k':
-                    if (!found_number_after_decimal) {
-                        goto newline;
-                    }
-                    if ((found_decimal || found_exponent) &&
-                        (found_number_after_decimal || found_number_before_decimal)) {
-                        advance(lexer);
-                        lexer->result_symbol = FLOAT;
-                        lexer->mark_end(lexer);
-                        return true;
-                    }
-                    goto newline;
-                case 'e':
-                case 'E':
-                    if ((found_exponent) && (found_number_after_decimal || found_number_before_decimal)) {
-                        lexer->result_symbol = FLOAT;
-                        lexer->mark_end(lexer);
-                        return true;
-                    } else if (found_number_before_decimal || found_number_after_decimal) {
-                        found_exponent = true;
-                        advance(lexer);
-                    } else {
-                        goto newline;
-                    }
-                    break;
-                case '+':
-                case '-':
-                    if (i == 0 || (found_exponent && !found_number_after_expontent)) {
-                        advance(lexer);
-                    } else {
-                        goto newline;
-                    }
-                    break;
-                default:
-                    if (lexer->lookahead <= 255 && isdigit(lexer->lookahead)) {
-                        advance(lexer);
-                        if (found_decimal) {
-                            found_number_after_decimal = true;
-                        } else {
-                            found_number_before_decimal = true;
-                        }
-                        if (found_exponent && !found_number_after_expontent) {
-                            found_number_after_expontent = true;
-                        }
-                    } else {
-                        if ((found_decimal || found_exponent) &&
-                            (found_number_after_decimal || found_number_before_decimal)) {
-                            lexer->result_symbol = FLOAT;
-                            lexer->mark_end(lexer);
-                            return true;
-                        }
-                        if (found_number_before_decimal) {
-                            return false; // number needs to match
-                        }
-                        goto newline;
-                    }
-            }
+        // Leave signs to unary/binary expressions. Do not consume a range
+        // operator after an integer, even when it starts with a decimal digit.
+        bool integral = decimal_digits(lexer);
+        bool decimal = lexer->lookahead == '.';
+        if (decimal) {
+            advance(lexer);
+            if (lexer->lookahead == '.') return false;
+            if (!decimal_digits(lexer) && !integral) return false;
         }
+        if (!decimal && !integral) goto newline;
+        if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
+            advance(lexer);
+            if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
+            if (!decimal_digits(lexer)) return false;
+        } else if (!decimal) {
+            return false;
+        }
+        if (lexer->lookahead == 'i' || lexer->lookahead == 'j' || lexer->lookahead == 'k') {
+            advance(lexer);
+        }
+        lexer->result_symbol = FLOAT;
+        return true;
     }
 
     if (valid_symbols[NL_COMMA]) {
