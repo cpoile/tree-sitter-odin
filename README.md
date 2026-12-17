@@ -124,11 +124,17 @@ fontification. Times are in milliseconds.
 
 | Revision | Full median | Full p95 | Edit median | Edit p95 |
 | --- | ---: | ---: | ---: | ---: |
-| Starting point f0890f8 | 0.220 | 2.916 | 0.019 | 0.193 |
+| Starting point f0890f8 | 0.218 | 2.850 | 0.019 | 0.186 |
 | Syntax coverage dc1c137 | 0.243 | 3.234 | 0.024 | 0.281 |
-| Shared record grammar and scanner 0ead960 | 0.254 | 3.190 | 0.017 | 0.162 |
+| Shared record grammar and scanner 0ead960 | 0.232 | 3.035 | 0.016 | 0.155 |
+| Lexer, value-scoping, GLR and scanner pass 6d6cc63 | 0.202 | 2.611 | 0.014 | 0.138 |
 
-Sharing the field list reduces competing interpretations during edits.
-Full parses still cost more than at the starting point. Future changes
-should measure both paths and retain the negative fixtures. All 3,331 eligible incremental edits in the local
+Consolidating calling-convention and directive tokens brought `ts_lex` back
+below Tree-sitter's 300-state threshold so `parser.c` compiles with full
+optimization instead of `optimize off`. Scoping `procedure` and inline `asm`
+calls to value positions, resolving compound-literal vs block braces
+statically, and trimming the external scanner cut parser states from 19,869
+to 14,579 and conflicts from 20 to 9, beating f0890f8 on both full and
+incremental parses. Future changes should measure both paths and retain the
+negative fixtures. All 3,331 eligible incremental edits in the local
 distribution produced the same tree as a fresh parse.
