@@ -598,81 +598,11 @@
       }
     },
     "calling_convention": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "\"odin\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"contextless\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"stdcall\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"std\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"cdecl\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"c\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"fastcall\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"fast\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"none\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"system\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"com\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"win64\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"sysv\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"preserve/none\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"preserve/most\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"preserve/all\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"vectorcall\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"naked\""
-        }
-      ]
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\"[a-z][a-z0-9_/]*\""
+      }
     },
     "overloaded_procedure_declaration": {
       "type": "SEQ",
@@ -4434,25 +4364,11 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "#directory"
-              },
-              {
-                "type": "STRING",
-                "value": "#file"
-              },
-              {
-                "type": "STRING",
-                "value": "#line"
-              },
-              {
-                "type": "STRING",
-                "value": "#procedure"
-              }
-            ]
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "#(?:directory|file|line|procedure)"
+            }
           },
           "named": true,
           "value": "tag"

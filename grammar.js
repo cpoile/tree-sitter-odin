@@ -165,26 +165,7 @@ module.exports = grammar({
 
     where_clause: $ => prec.right(seq('where', commaSep1(prec.right($.expression)))),
 
-    calling_convention: _ => choice(
-      '"odin"',
-      '"contextless"',
-      '"stdcall"',
-      '"std"',
-      '"cdecl"',
-      '"c"',
-      '"fastcall"',
-      '"fast"',
-      '"none"',
-      '"system"',
-      '"com"',
-      '"win64"',
-      '"sysv"',
-      '"preserve/none"',
-      '"preserve/most"',
-      '"preserve/all"',
-      '"vectorcall"',
-      '"naked"',
-    ),
+    calling_convention: _ => token(/"[a-z][a-z0-9_/]*"/),
 
     overloaded_procedure_declaration: $ => seq(
       optional($.attributes),
@@ -601,7 +582,7 @@ module.exports = grammar({
       $.pointer_type,
       $.array_type,
       $.bit_set_type,
-      alias(choice('#directory', '#file', '#line', '#procedure'), $.tag),
+      alias(token(/#(?:directory|file|line|procedure)/), $.tag),
       $.type_expression,
       $.map_type,
       $.distinct_type,

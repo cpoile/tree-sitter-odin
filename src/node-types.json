@@ -1191,11 +1191,6 @@
     }
   },
   {
-    "type": "calling_convention",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "cast_expression",
     "named": true,
     "fields": {},
@@ -3194,78 +3189,6 @@
     "named": false
   },
   {
-    "type": "\"c\"",
-    "named": false
-  },
-  {
-    "type": "\"cdecl\"",
-    "named": false
-  },
-  {
-    "type": "\"com\"",
-    "named": false
-  },
-  {
-    "type": "\"contextless\"",
-    "named": false
-  },
-  {
-    "type": "\"fast\"",
-    "named": false
-  },
-  {
-    "type": "\"fastcall\"",
-    "named": false
-  },
-  {
-    "type": "\"naked\"",
-    "named": false
-  },
-  {
-    "type": "\"none\"",
-    "named": false
-  },
-  {
-    "type": "\"odin\"",
-    "named": false
-  },
-  {
-    "type": "\"preserve/all\"",
-    "named": false
-  },
-  {
-    "type": "\"preserve/most\"",
-    "named": false
-  },
-  {
-    "type": "\"preserve/none\"",
-    "named": false
-  },
-  {
-    "type": "\"std\"",
-    "named": false
-  },
-  {
-    "type": "\"stdcall\"",
-    "named": false
-  },
-  {
-    "type": "\"system\"",
-    "named": false
-  },
-  {
-    "type": "\"sysv\"",
-    "named": false
-  },
-  {
-    "type": "\"vectorcall\"",
-    "named": false
-  },
-  {
-    "type": "\"win64\"",
-    "named": false
-  },
-  {
     "type": "#+",
     "named": false
   },
@@ -3501,6 +3424,10 @@
   {
     "type": "break",
     "named": false
+  },
+  {
+    "type": "calling_convention",
+    "named": true
   },
   {
     "type": "case",
