@@ -1,0 +1,179 @@
+==================
+Trailing attribute comma and tagged typed procedure
+==================
+
+@(private, require_results,)
+twice :: proc(i: int) -> int { return i * 2 }
+Proc_Type :: #type proc(input: rawptr)
+tagged_proc_value: Proc_Type : #force_inline proc(input: rawptr) { return }
+
+---
+
+(source_file
+  (procedure_declaration
+    (attributes
+      (attribute
+        (identifier)
+        (identifier)))
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (identifier))
+      (block
+        (return_statement
+          (binary_expression
+            (identifier)
+            (number))))))
+  (const_declaration
+    (identifier)
+    (type_expression
+      (tag)
+      (type
+        (procedure_type
+          (parameters
+            (parameter
+              (identifier)
+              (type
+                (identifier))))))))
+  (const_type_declaration
+    (identifier)
+    (type
+      (identifier))
+    (tag)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (block
+        (return_statement)))))
+
+==================
+Counted unroll with tail policy and a label
+==================
+
+f :: proc(xs: []u8) {
+    outer: #unroll(4, tail=.Unrolled) for &x, i, lane in xs {
+        touch(x)
+    }
+    #unroll for x in xs { visit(x) }
+    (#force_inline strings.contains(text, part)) or_return
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (array_type
+              (type
+                (identifier))))))
+      (block
+        (label_statement
+          (identifier)
+          (for_statement
+            (unroll_directive
+              (tag)
+              (number)
+              (identifier)
+              (member_expression
+                (identifier)))
+            (unary_expression
+              (identifier))
+            (identifier)
+            (identifier)
+            (identifier)
+            (block
+              (call_expression
+                (identifier)
+                (identifier)))))
+        (for_statement
+          (unroll_directive
+            (tag))
+          (identifier)
+          (identifier)
+          (block
+            (call_expression
+              (identifier)
+              (identifier))))
+        (or_return_expression
+          (parenthesized_expression
+            (tag)
+            (member_expression
+              (identifier)
+              (call_expression
+                (identifier)
+                (identifier)
+                (identifier)))))))))
+
+==================
+COM calling convention and empty nested records
+==================
+
+IUnknown :: struct {
+    Query: proc "com" (x: rawptr) -> int,
+    nested: struct { field: struct { x: int } },
+}
+f :: proc() {
+    foo := struct{}{}
+    if cond do #partial switch val { case .Item: return }
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (field
+      (identifier)
+      (type
+        (procedure_type
+          (calling_convention)
+          (parameters
+            (parameter
+              (identifier)
+              (type
+                (identifier))))
+          (type
+            (identifier)))))
+    (field
+      (identifier)
+      (type
+        (struct_type
+          (struct_member
+            (identifier)
+            (type
+              (struct_type
+                (struct_member
+                  (identifier)
+                  (type
+                    (identifier))))))))))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (assignment_statement
+          (identifier)
+          (struct
+            (struct_type)))
+        (if_statement
+          (identifier)
+          (tag)
+          (switch_statement
+            (identifier)
+            (switch_case
+              (member_expression
+                (identifier))
+              (return_statement))))))))

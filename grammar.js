@@ -38,24 +38,23 @@ module.exports = grammar({
 
   conflicts: $ => [
     [$.matrix],
+    [$.procedure_declaration, $.call_expression],
     [$.using_statement, $.assignment_statement],
     [$.struct],
     [$.matrix_type],
-    [$.call_expression, $.struct],
+    [$._expression_no_tag, $.struct, $.call_expression],
     [$.pointer_type],
     [$.field, $.struct_member],
     [$.field, $.type, $.struct_member],
     [$.bit_set_type, $.bit_set],
     [$._expression_no_tag, $.type],
     [$._expression_no_tag, $.type, $.struct],
-    [$.procedure_declaration, $._expression_no_tag],
-    [$.call_expression, $.struct, $.polymorphic_type],
     [$.type, $.struct_member],
     [$.type_expression, $.specialized_type],
     [$.procedure, $._procedure_type],
-    // because of optional($.tag)
+    // Array prefixes may be tagged or appear inside a tagged expression.
     [$.array_type],
-    // lol: size_of(Map_Cell(T){}.data) / size_of(T) when size_of(T) > 0 else 1
+    // A parameterized compound literal shares its prefix with a call.
     [$._expression_no_tag, $.struct],
     // A comma after an identifier can continue a tuple or a group of names.
     [$.type, $.named_type],
@@ -138,16 +137,16 @@ module.exports = grammar({
       ),
     ),
 
-    procedure_declaration: $ => prec.dynamic(3, seq(
+    procedure_declaration: $ => seq(
       optional($.attributes),
       $.expression,
       '::',
       optional($.tag),
       choice($.procedure, $.asm_expression),
-    )),
+    ),
     procedure: $ => prec.right(seq(
       $._signature,
-      optional(choice(seq(optional($._body_newline), $.block), $.uninitialized)),
+      optional(choice(seq(optional($._body_newline), field('body', $.block)), field('body', $.uninitialized))),
     )),
     _signature: $ => prec.right(seq(
       'proc',
@@ -176,6 +175,12 @@ module.exports = grammar({
       '"fast"',
       '"none"',
       '"system"',
+      '"com"',
+      '"win64"',
+      '"sysv"',
+      '"preserve/none"',
+      '"preserve/most"',
+      '"preserve/all"',
       '"vectorcall"',
       '"naked"',
     ),
@@ -269,7 +274,7 @@ module.exports = grammar({
       commaSep1($.expression),
       '::',
       optional($.tag),
-      commaSep1($.expression),
+      commaSep1(choice($._expression_no_tag, $.tag)),
     ),
 
     const_type_declaration: $ => prec(1, seq(
@@ -278,6 +283,7 @@ module.exports = grammar({
       ':',
       $.type,
       ':',
+      optional($.tag),
       $.expression,
     )),
 
@@ -297,6 +303,7 @@ module.exports = grammar({
         seq(
           '(',
           commaSep1(seq($.identifier, optional(seq('=', $.expression)))),
+          optional(','),
           ')',
         ),
       ),
@@ -458,7 +465,13 @@ module.exports = grammar({
       choice($.block, seq('do', $.statement)),
     ),
 
+    unroll_directive: $ => seq(
+      alias('#unroll', $.tag),
+      optional(seq('(', commaSep1(seq(optional(seq($.identifier, '=')), $.expression)), optional(','), ')')),
+    ),
+
     for_statement: $ => seq(
+      optional($.unroll_directive),
       'for',
       optional(choice(
         seq(
@@ -554,6 +567,8 @@ module.exports = grammar({
     using_statement: $ => seq('using', $.expression),
 
     expression: $ => prec.left(choice(
+      $.procedure,
+      $.asm_expression,
       $._expression_no_tag,
       $.tag,
     )),
@@ -580,8 +595,7 @@ module.exports = grammar({
       $.pointer_type,
       $.array_type,
       $.bit_set_type,
-      $.procedure,
-      $.asm_expression,
+      alias(choice('#directory', '#file', '#line', '#procedure'), $.tag),
       $.type_expression,
       $.map_type,
       $.distinct_type,
@@ -666,7 +680,7 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec.left(PREC.CALL, seq(
-      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag)),
+      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag, $.procedure, $.asm_expression)),
       '(',
       optional(seq(
         commaSep1(seq(
@@ -725,7 +739,7 @@ module.exports = grammar({
 
     variadic_expression: $ => prec.left(PREC.VARIADIC, seq('..', $.expression)),
 
-    parenthesized_expression: $ => seq('(', $.expression, ')'),
+    parenthesized_expression: $ => seq('(', optional($.tag), $.expression, ')'),
 
     or_return_expression: $ => seq($.expression, 'or_return'),
 
@@ -893,7 +907,7 @@ module.exports = grammar({
         seq(optional($.tag), $.array_type),
         $.parenthesized_expression,
         $.struct_type,
-        seq(choice($.identifier, $.field_identifier), optional(seq('(', commaSep(choice($.expression, $.constant_type)), ')'))),
+        $.identifier, $.field_identifier, $.call_expression,
       )),
 
       '{',
@@ -1039,7 +1053,7 @@ module.exports = grammar({
 
     tag: _ => token(choice(
       /#[a-zA-Z_][a-zA-Z0-9_]*/,
-      seq(choice('#unroll', '#relative'), '(', /[a-zA-Z0-9_]+/, ')'),
+      seq('#relative', '(', /[a-zA-Z0-9_]+/, ')'),
     )),
 
     identifier: _ => /[_\p{XID_Start}][_\p{XID_Continue}]*/u,

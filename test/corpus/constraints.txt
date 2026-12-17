@@ -46,8 +46,10 @@ where size_of(x) > 0
             (identifier))
           (number)))
       (block
-        (tag)
         (for_statement
+          (unroll_directive
+            (tag)
+            (number))
           (identifier)
           (identifier)
           (block

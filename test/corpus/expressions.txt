@@ -140,9 +140,10 @@ a := fixed.Fixed(i64, 63){max(i64)}
     (member_expression
       (identifier)
       (struct
-        (identifier)
-        (identifier)
-        (number)
+        (call_expression
+          (identifier)
+          (identifier)
+          (number))
         (struct_field
           (call_expression
             (identifier)
