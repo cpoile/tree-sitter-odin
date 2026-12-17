@@ -1,0 +1,95 @@
+===================
+Field prefixes, layouts and fixed capacities
+===================
+
+Data :: struct($N: int = 4) #align (8) #packed {
+    #soa_split pos: Point,
+    buf: [dynamic; N]byte,
+}
+Bits :: bit_field u8 { x: u8 | 4 `tag:"low"` }
+Maybe :: union($N: int) where N > 0 { int, bool }
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (polymorphic_parameters
+      (identifier)
+      (type
+        (identifier))
+      (number))
+    (tag)
+    (parenthesized_expression
+      (number))
+    (tag)
+    (field
+      (tag)
+      (identifier)
+      (type
+        (identifier)))
+    (field
+      (identifier)
+      (type
+        (array_type
+          (identifier)
+          (type
+            (identifier))))))
+  (bit_field_declaration
+    (identifier)
+    (type
+      (identifier))
+    (identifier)
+    (type
+      (identifier))
+    (number)
+    (string
+      (string_content)))
+  (union_declaration
+    (identifier)
+    (polymorphic_parameters
+      (identifier)
+      (type
+        (identifier)))
+    (where_clause
+      (binary_expression
+        (identifier)
+        (number)))
+    (type
+      (identifier))
+    (type
+      (identifier))))
+
+===================
+Conditional foreign libraries and procedure groups
+===================
+
+foreign import lib { "a" when flag else "b", }
+f :: proc "vectorcall" () ---
+g :: proc{f, fast where MODE == .Speed}
+
+---
+
+(source_file
+  (import_declaration
+    (identifier)
+    (ternary_expression
+      (string
+        (string_content))
+      (identifier)
+      (string
+        (string_content))))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (calling_convention)
+      (parameters)
+      (uninitialized)))
+  (overloaded_procedure_declaration
+    (identifier)
+    (identifier)
+    (identifier)
+    (binary_expression
+      (identifier)
+      (member_expression
+        (identifier)))))

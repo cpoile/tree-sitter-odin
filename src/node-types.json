@@ -531,6 +531,10 @@
       "required": false,
       "types": [
         {
+          "type": "constant_type",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -731,6 +735,10 @@
           "named": true
         },
         {
+          "type": "string",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -747,6 +755,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "string",
           "named": true
         },
         {
@@ -1578,7 +1590,7 @@
           "named": true
         },
         {
-          "type": "identifier",
+          "type": "expression",
           "named": true
         },
         {
@@ -1946,7 +1958,7 @@
       "required": true,
       "types": [
         {
-          "type": "identifier",
+          "type": "expression",
           "named": true
         },
         {
@@ -2231,6 +2243,10 @@
       "required": false,
       "types": [
         {
+          "type": "constant_type",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -2339,7 +2355,15 @@
       "required": false,
       "types": [
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
           "named": true
         },
         {
@@ -2755,6 +2779,10 @@
         {
           "type": "type",
           "named": true
+        },
+        {
+          "type": "where_clause",
+          "named": true
         }
       ]
     }
@@ -2767,6 +2795,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "tag",
+          "named": true
+        },
         {
           "type": "type",
           "named": true
@@ -2959,6 +2991,10 @@
     "named": false
   },
   {
+    "type": "\"naked\"",
+    "named": false
+  },
+  {
     "type": "\"none\"",
     "named": false
   },
@@ -2976,6 +3012,10 @@
   },
   {
     "type": "\"system\"",
+    "named": false
+  },
+  {
+    "type": "\"vectorcall\"",
     "named": false
   },
   {

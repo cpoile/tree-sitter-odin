@@ -116,7 +116,7 @@ module.exports = grammar({
         $.string,
         seq(
           '{',
-          commaSep1(choice($.string, $.identifier)),
+          commaSep1($.expression),
           optional(','),
           '}',
         ),
@@ -158,6 +158,8 @@ module.exports = grammar({
       '"fast"',
       '"none"',
       '"system"',
+      '"vectorcall"',
+      '"naked"',
     ),
 
     overloaded_procedure_declaration: $ => seq(
@@ -167,11 +169,13 @@ module.exports = grammar({
       'proc',
       '{',
       optional(seq(
-        commaSep1($.expression),
+        commaSep1(seq($.expression, optional(seq('where', $.expression)))),
         optional(','),
       )),
       '}',
     ),
+
+    _layout_tag: $ => seq($.tag, optional(choice($.identifier, $.number, $.parenthesized_expression))),
 
     struct_declaration: $ => seq(
       optional($.attributes),
@@ -179,7 +183,7 @@ module.exports = grammar({
       '::',
       'struct',
       optional($.polymorphic_parameters),
-      repeat(seq($.tag, optional(choice($.identifier, $.number)))), // #align 16
+      repeat($._layout_tag),
       optional($.where_clause),
       '{',
       optional(seq(
@@ -211,6 +215,7 @@ module.exports = grammar({
       'union',
       optional($.polymorphic_parameters),
       optional($.tag),
+      optional($.where_clause),
       '{',
       optional(seq(
         commaSep1($.type),
@@ -227,7 +232,7 @@ module.exports = grammar({
       $.type,
       '{',
       optional(seq(
-        commaSep1(seq($.identifier, ':', $.type, '|', $.expression)),
+        commaSep1(seq($.identifier, ':', $.type, '|', $.expression, optional($.string))),
         optional(','),
       )),
       '}',
@@ -333,8 +338,7 @@ module.exports = grammar({
       '(',
       commaSep1(seq(
         commaSep1(seq(optional('$'), $.identifier)),
-        ':',
-        $.type,
+        choice(seq(':', $.type, optional(seq('=', $.expression))), seq(':=', $.expression)),
       )),
       ')',
     ),
@@ -516,7 +520,7 @@ module.exports = grammar({
       optional($.tag),
       choice(
         seq($.type, optional(seq(choice('=', ':'), commaSep1($.expression)))),
-        // seq('=', $.expression), // +2k state count no ty
+        seq('=', commaSep1($.expression)),
       ),
     )),
 
@@ -532,6 +536,7 @@ module.exports = grammar({
     label_statement: $ => seq(
       $.expression,
       ':',
+      optional($.tag),
       choice($.if_statement, $.for_statement, $.switch_statement, $.block),
     ),
 
@@ -731,17 +736,19 @@ module.exports = grammar({
 
     variadic_type: $ => prec.left(seq('..', $.type)),
 
+    _dynamic_size: $ => seq('dynamic', optional(seq(';', choice($.constant_type, $.expression)))),
+
     array_type: $ => prec(1, seq(
       optional($.tag),
       '[',
-      optional(seq(optional('$'), choice('dynamic', '^', '?', $.expression))),
+      optional(seq(optional('$'), choice($._dynamic_size, '^', '?', $.expression))),
       ']',
       optional($.type),
     )),
 
     map_type: $ => prec.right(seq('map', '[', $.type, ']', $.type)),
 
-    union_type: $ => prec.right(seq('union', '{', commaSep1($.type), optional(','), '}')),
+    union_type: $ => prec.right(seq('union', optional($.tag), '{', commaSep1($.type), optional(','), '}')),
 
     bit_set_type: $ => seq(
       'bit_set',
@@ -775,7 +782,7 @@ module.exports = grammar({
     struct_type: $ => prec(1, seq(
       'struct',
       optional($.polymorphic_parameters),
-      repeat(seq($.tag, optional($.number))), // #align 16
+      repeat($._layout_tag),
       repeat1(seq(
         '{',
         optional($._struct_members),
@@ -789,7 +796,7 @@ module.exports = grammar({
     ),
 
     struct_member: $ => seq(
-      commaSep1(seq(optional('using'), $.identifier)),
+      commaSep1(seq(optional($.tag), optional('using'), $.identifier)),
       ':',
       optional($.tag),
       $.type,
@@ -810,7 +817,7 @@ module.exports = grammar({
       'bit_field',
       $.type,
       '{',
-      commaSep1(seq($.identifier, ':', $.type, '|', $.expression)),
+      commaSep1(seq($.identifier, ':', $.type, '|', $.expression, optional($.string))),
       optional(','),
       '}',
     ),
@@ -849,7 +856,7 @@ module.exports = grammar({
 
     struct: $ => seq(
       optional(choice(
-        seq('[', optional(choice('dynamic', '^', '?', $.expression)), ']', $.type),
+        seq('[', optional(choice($._dynamic_size, '^', '?', $.expression)), ']', $.type),
         seq(choice($.identifier, $.field_identifier), optional(seq('(', commaSep($.identifier), ')'))),
       )),
       // $.type,
