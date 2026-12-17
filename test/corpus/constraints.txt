@@ -1,0 +1,113 @@
+==================
+Newline after where, scoped loops and grouped signatures
+==================
+
+Handler :: proc(x: Maybe(pkg.Type)) -> (count: int = -1, ok: bool = false)
+where size_of(x) > 0
+{
+    #unroll(2) for entry in x {
+        visit(entry)
+    }
+    return 0, true
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (polymorphic_type
+              (identifier)
+              (member_expression
+                (identifier)
+                (identifier))))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier))
+            (unary_expression
+              (number)))
+          (named_type
+            (identifier)
+            (type
+              (identifier))
+            (boolean))))
+      (where_clause
+        (binary_expression
+          (call_expression
+            (identifier)
+            (identifier))
+          (number)))
+      (block
+        (tag)
+        (for_statement
+          (identifier)
+          (identifier)
+          (block
+            (call_expression
+              (identifier)
+              (identifier))))
+        (return_statement
+          (number)
+          (boolean))))))
+
+==================
+Type arguments, union layout and split fields
+==================
+
+Value :: union #align(8) { int, bool }
+pick :: proc(x: Maybe(Box($T))) -> T {
+    info := type_info_of(#soa^#soa[]Point)
+    return x.?
+}
+
+---
+
+(source_file
+  (union_declaration
+    (identifier)
+    (tag)
+    (parenthesized_expression
+      (number))
+    (type
+      (identifier))
+    (type
+      (identifier)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (polymorphic_type
+              (identifier)
+              (call_expression
+                (identifier)
+                (constant_type
+                  (type
+                    (identifier))))))))
+      (type
+        (identifier))
+      (block
+        (assignment_statement
+          (identifier)
+          (call_expression
+            (identifier)
+            (pointer_type
+              (tag)
+              (type
+                (array_type
+                  (tag)
+                  (type
+                    (identifier)))))))
+        (return_statement
+          (member_expression
+            (identifier)))))))

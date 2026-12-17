@@ -12,11 +12,23 @@
         "named": true
       },
       {
+        "type": "array_type",
+        "named": true
+      },
+      {
+        "type": "asm_expression",
+        "named": true
+      },
+      {
         "type": "binary_expression",
         "named": true
       },
       {
         "type": "bit_field_declaration",
+        "named": true
+      },
+      {
+        "type": "bit_set_type",
         "named": true
       },
       {
@@ -108,6 +120,14 @@
         "named": true
       },
       {
+        "type": "pointer_type",
+        "named": true
+      },
+      {
+        "type": "procedure",
+        "named": true
+      },
+      {
         "type": "procedure_declaration",
         "named": true
       },
@@ -129,6 +149,10 @@
       },
       {
         "type": "ternary_expression",
+        "named": true
+      },
+      {
+        "type": "type_expression",
         "named": true
       },
       {
@@ -170,7 +194,19 @@
         "named": true
       },
       {
+        "type": "array_type",
+        "named": true
+      },
+      {
+        "type": "asm_expression",
+        "named": true
+      },
+      {
         "type": "binary_expression",
+        "named": true
+      },
+      {
+        "type": "bit_set_type",
         "named": true
       },
       {
@@ -230,6 +266,14 @@
         "named": true
       },
       {
+        "type": "pointer_type",
+        "named": true
+      },
+      {
+        "type": "procedure",
+        "named": true
+      },
+      {
         "type": "range_expression",
         "named": true
       },
@@ -247,6 +291,10 @@
       },
       {
         "type": "ternary_expression",
+        "named": true
+      },
+      {
+        "type": "type_expression",
         "named": true
       },
       {
@@ -322,6 +370,14 @@
         "named": true
       },
       {
+        "type": "array_type",
+        "named": true
+      },
+      {
+        "type": "asm_expression",
+        "named": true
+      },
+      {
         "type": "assignment_statement",
         "named": true
       },
@@ -331,6 +387,10 @@
       },
       {
         "type": "bit_field_declaration",
+        "named": true
+      },
+      {
+        "type": "bit_set_type",
         "named": true
       },
       {
@@ -442,6 +502,14 @@
         "named": true
       },
       {
+        "type": "pointer_type",
+        "named": true
+      },
+      {
+        "type": "procedure",
+        "named": true
+      },
+      {
         "type": "procedure_declaration",
         "named": true
       },
@@ -475,6 +543,10 @@
       },
       {
         "type": "ternary_expression",
+        "named": true
+      },
+      {
+        "type": "type_expression",
         "named": true
       },
       {
@@ -528,7 +600,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "constant_type",
@@ -540,6 +612,115 @@
         },
         {
           "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "asm_operands",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_body",
+          "named": true
+        },
+        {
+          "type": "asm_operands",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "parameters",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_operands",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "asm_operands",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "tag",
           "named": true
         }
       ]
@@ -559,10 +740,6 @@
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "procedure",
           "named": true
         }
       ]
@@ -870,7 +1047,7 @@
         "required": false,
         "types": [
           {
-            "type": "array_type",
+            "type": "constant_type",
             "named": true
           },
           {
@@ -878,15 +1055,11 @@
             "named": true
           },
           {
-            "type": "pointer_type",
-            "named": true
-          },
-          {
-            "type": "procedure",
-            "named": true
-          },
-          {
             "type": "struct_type",
+            "named": true
+          },
+          {
+            "type": "union_type",
             "named": true
           }
         ]
@@ -904,7 +1077,19 @@
             "named": true
           },
           {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "asm_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bit_set_type",
             "named": true
           },
           {
@@ -964,6 +1149,14 @@
             "named": true
           },
           {
+            "type": "pointer_type",
+            "named": true
+          },
+          {
+            "type": "procedure",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
@@ -981,6 +1174,10 @@
           },
           {
             "type": "ternary_expression",
+            "named": true
+          },
+          {
+            "type": "type_expression",
             "named": true
           },
           {
@@ -1019,15 +1216,7 @@
       "required": true,
       "types": [
         {
-          "type": "array_type",
-          "named": true
-        },
-        {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "pointer_type",
           "named": true
         },
         {
@@ -1084,27 +1273,11 @@
       "required": true,
       "types": [
         {
-          "type": "array_type",
-          "named": true
-        },
-        {
           "type": "attributes",
           "named": true
         },
         {
-          "type": "bit_set_type",
-          "named": true
-        },
-        {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "pointer_type",
-          "named": true
-        },
-        {
-          "type": "type",
           "named": true
         }
       ]
@@ -1241,6 +1414,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "tag",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1277,6 +1460,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "tag",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1288,11 +1481,11 @@
       "required": true,
       "types": [
         {
-          "type": "block",
+          "type": "expression",
           "named": true
         },
         {
-          "type": "expression",
+          "type": "statement",
           "named": true
         }
       ]
@@ -1708,6 +1901,10 @@
           "named": true
         },
         {
+          "type": "struct_field",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -1870,19 +2067,11 @@
       "required": true,
       "types": [
         {
-          "type": "array_type",
-          "named": true
-        },
-        {
           "type": "expression",
           "named": true
         },
         {
           "type": "field_type",
-          "named": true
-        },
-        {
-          "type": "pointer_type",
           "named": true
         },
         {
@@ -1939,9 +2128,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "tag",
+          "named": true
+        },
         {
           "type": "type",
           "named": true
@@ -1977,11 +2170,15 @@
       "required": true,
       "types": [
         {
-          "type": "literal",
+          "type": "constant_type",
           "named": true
         },
         {
-          "type": "type",
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "field_type",
           "named": true
         }
       ]
@@ -2041,10 +2238,6 @@
         {
           "type": "expression",
           "named": true
-        },
-        {
-          "type": "procedure",
-          "named": true
         }
       ]
     }
@@ -2057,10 +2250,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "block",
-          "named": true
-        },
         {
           "type": "calling_convention",
           "named": true
@@ -2075,10 +2264,6 @@
         },
         {
           "type": "type",
-          "named": true
-        },
-        {
-          "type": "uninitialized",
           "named": true
         },
         {
@@ -2113,10 +2298,6 @@
       "types": [
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "procedure_type",
           "named": true
         }
       ]
@@ -2259,7 +2440,7 @@
           "named": true
         },
         {
-          "type": "type",
+          "type": "struct_type",
           "named": true
         }
       ]
@@ -2310,10 +2491,6 @@
       "types": [
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "procedure_type",
           "named": true
         }
       ]
@@ -2377,6 +2554,10 @@
         {
           "type": "tag",
           "named": true
+        },
+        {
+          "type": "type",
+          "named": true
         }
       ]
     }
@@ -2390,15 +2571,7 @@
         "required": false,
         "types": [
           {
-            "type": "array_type",
-            "named": true
-          },
-          {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "pointer_type",
             "named": true
           }
         ]
@@ -2483,6 +2656,10 @@
           {
             "type": "expression",
             "named": true
+          },
+          {
+            "type": "struct_type",
+            "named": true
           }
         ]
       },
@@ -2499,7 +2676,19 @@
             "named": true
           },
           {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "asm_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bit_set_type",
             "named": true
           },
           {
@@ -2559,6 +2748,14 @@
             "named": true
           },
           {
+            "type": "pointer_type",
+            "named": true
+          },
+          {
+            "type": "procedure",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
@@ -2572,6 +2769,10 @@
           },
           {
             "type": "ternary_expression",
+            "named": true
+          },
+          {
+            "type": "type_expression",
             "named": true
           },
           {
@@ -2711,6 +2912,25 @@
     }
   },
   {
+    "type": "type_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "tag",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "unary_expression",
     "named": true,
     "fields": {
@@ -2720,6 +2940,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "struct_type",
             "named": true
           }
         ]
@@ -2770,6 +2994,10 @@
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "number",
           "named": true
         },
         {
@@ -2873,10 +3101,6 @@
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "procedure",
           "named": true
         }
       ]
@@ -3228,6 +3452,10 @@
   },
   {
     "type": "```",
+    "named": false
+  },
+  {
+    "type": "asm",
     "named": false
   },
   {

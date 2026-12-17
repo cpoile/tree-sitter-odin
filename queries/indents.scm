@@ -1,5 +1,7 @@
 [
   (block)
+  (asm_body)
+  (asm_operands)
   (enum_declaration)
   (union_declaration)
   (struct_declaration)
@@ -20,6 +22,7 @@
 
 ; Have to do all closing brackets separately because the one for switch statements shouldn't end.
 (block "}" @indent.branch @indent.end)
+(asm_body "}" @indent.branch @indent.end)
 (enum_declaration "}" @indent.branch @indent.end)
 (union_declaration "}" @indent.branch @indent.end)
 (struct_declaration "}" @indent.branch @indent.end)

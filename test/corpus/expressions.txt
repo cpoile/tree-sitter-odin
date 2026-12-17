@@ -1,0 +1,238 @@
+==================
+Type expressions and tagged literals
+==================
+
+f :: proc(v: $T) where T == ^os.File {
+    #partial switch x { case .OK: return }
+    points := #soa[dynamic; 4]P{{1, 2}}
+    flags := #partial #sparse [Kind]bool{.A = true}
+    test(typeid_of(#simd[4]f32), #type proc(int))
+    #assert(B)
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (constant_type
+              (type
+                (identifier))))))
+      (where_clause
+        (binary_expression
+          (identifier)
+          (pointer_type
+            (type
+              (field_type
+                (identifier)
+                (identifier))))))
+      (block
+        (tag)
+        (switch_statement
+          (identifier)
+          (switch_case
+            (member_expression
+              (identifier))
+            (return_statement)))
+        (assignment_statement
+          (identifier)
+          (struct
+            (array_type
+              (tag)
+              (number)
+              (type
+                (identifier)))
+            (struct_field
+              (struct
+                (struct_field
+                  (number))
+                (struct_field
+                  (number))))))
+        (assignment_statement
+          (identifier)
+          (tag)
+          (struct
+            (array_type
+              (tag)
+              (identifier)
+              (type
+                (identifier)))
+            (struct_field
+              (member_expression
+                (identifier))
+              (boolean))))
+        (call_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (array_type
+              (tag)
+              (number)
+              (type
+                (identifier))))
+          (type_expression
+            (tag)
+            (type
+              (procedure_type
+                (parameters
+                  (parameter
+                    (identifier)))))))
+        (call_expression
+          (tag)
+          (identifier))))))
+
+==================
+Procedure arrays and parameterized literals
+==================
+
+callbacks := [2]proc(int) -> int{identity, proc(n: int) -> int { return n }}
+items := []Maybe(int){1, 2}
+a := fixed.Fixed(i64, 63){max(i64)}
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct
+      (array_type
+        (number)
+        (type
+          (procedure_type
+            (parameters
+              (parameter
+                (identifier)))
+            (type
+              (identifier)))))
+      (struct_field
+        (identifier))
+      (struct_field
+        (procedure
+          (parameters
+            (parameter
+              (identifier)
+              (type
+                (identifier))))
+          (type
+            (identifier))
+          (block
+            (return_statement
+              (identifier)))))))
+  (variable_declaration
+    (identifier)
+    (struct
+      (array_type
+        (type
+          (polymorphic_type
+            (identifier)
+            (identifier))))
+      (struct_field
+        (number))
+      (struct_field
+        (number))))
+  (variable_declaration
+    (identifier)
+    (member_expression
+      (identifier)
+      (struct
+        (identifier)
+        (identifier)
+        (number)
+        (struct_field
+          (call_expression
+            (identifier)
+            (identifier)))))))
+
+==================
+Assembly signatures and operand groups
+==================
+
+bump :: asm(a: u64) -> (r: u64) [a -> r, #clobber %rax] {
+    add r, [a + 4]:u64
+}
+group :: asm { bump, other }
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (asm_expression
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_operands
+        (identifier)
+        (identifier)
+        (tag)
+        (identifier))
+      (asm_body
+        (identifier)
+        (identifier)
+        (asm_operands
+          (identifier)
+          (number))
+        (identifier))))
+  (procedure_declaration
+    (identifier)
+    (asm_expression
+      (identifier)
+      (identifier))))
+
+==================
+Standalone scopes and initialized iteration
+==================
+
+f :: proc() {
+    task := next
+    {
+        context.allocator = task.allocator
+    }
+    for first := true; key, value in entries {
+        first = false
+    }
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (assignment_statement
+          (identifier)
+          (identifier))
+        (block
+          (assignment_statement
+            (member_expression
+              (identifier)
+              (identifier))
+            (member_expression
+              (identifier)
+              (identifier))))
+        (for_statement
+          (assignment_statement
+            (identifier)
+            (boolean))
+          (identifier)
+          (identifier)
+          (identifier)
+          (block
+            (assignment_statement
+              (identifier)
+              (boolean))))))))

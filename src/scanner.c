@@ -11,8 +11,7 @@ enum {
     NL_COMMA,
     FLOAT,
     BLOCK_COMMENT,
-    BRACKET,
-    QUOTE,
+    BODY_NEWLINE,
 };
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -102,58 +101,27 @@ newline:
             lexer->result_symbol = NEWLINE;
             lexer->mark_end(lexer);
 
-            uint32_t nl_count = 0;
+            while (iswspace(lexer->lookahead)) advance(lexer);
 
-            while (iswspace(lexer->lookahead)) {
-                if (lexer->lookahead == '\n') {
-                    nl_count++;
-                }
-                skip(lexer);
+            if (lexer->lookahead == '{' && valid_symbols[BODY_NEWLINE]) {
+                lexer->result_symbol = BODY_NEWLINE;
+                return true;
             }
 
-            const char *where = "where";
-            const char *_else = "else";
-            const char *bracket = "{";
-
-            char next_word[6] = {0};
-
-            // check for where and _else
-
-            for (int i = 0; i < 5; i++) {
-                if (iswspace(lexer->lookahead)) {
-                    break;
-                }
-                next_word[i] = (char)lexer->lookahead;
+            // Continue a declaration or conditional across a line break.
+            // A brace can also begin an independent scope after an assignment.
+            const char *word = lexer->lookahead == 'w' ? "where" : "else";
+            for (; *word; word++) {
+                if (lexer->lookahead != *word) return true;
                 advance(lexer);
             }
-
-            if (strcmp(next_word, where) == 0 || strcmp(next_word, _else) == 0) {
-                if (!iswspace(lexer->lookahead)) {
-                    return true;
-                }
-                goto backslash;
-            }
-
-            if (strcmp(next_word, bracket) == 0 && nl_count == 0 && valid_symbols[BRACKET]) {
-                return false;
-            }
-
-            return true;
+            return !iswspace(lexer->lookahead);
         }
-        // if (lexer->lookahead == ';') {
-        //     advance(lexer);
-        //     lexer->result_symbol = SEPARATOR;
-        //     lexer->mark_end(lexer);
-        //     while (iswspace(lexer->lookahead)) {
-        //         advance(lexer);
-        //     }
-        //     return true;
-        // }
     }
 
-backslash:
     if (valid_symbols[BACKSLASH] && lexer->lookahead == '\\') {
         advance(lexer);
+        if (lexer->lookahead == '\r') advance(lexer);
         if (lexer->lookahead == '\n') {
             advance(lexer);
             while (iswspace(lexer->lookahead)) {

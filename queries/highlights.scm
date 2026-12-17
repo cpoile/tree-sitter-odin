@@ -31,6 +31,7 @@
 ] @keyword
 
 [
+  "asm"
   "proc"
 ] @keyword.function
 
@@ -104,6 +105,8 @@
 (procedure_declaration (identifier) @type)
 
 (procedure_declaration (identifier) @function (procedure (block)))
+
+(procedure_declaration (identifier) @function (asm_expression))
 
 (procedure_declaration (identifier) @function (procedure (uninitialized)))
 
