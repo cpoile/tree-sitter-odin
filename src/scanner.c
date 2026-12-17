@@ -1,10 +1,5 @@
 #include "tree_sitter/parser.h"
 
-#include <ctype.h>
-#include <stdio.h>
-#include <string.h>
-#include <wctype.h>
-
 enum {
     NEWLINE,
     BACKSLASH,
@@ -32,157 +27,98 @@ static bool decimal_digits(TSLexer *lexer) {
     return true;
 }
 
-bool tree_sitter_odin_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
-    if (valid_symbols[FLOAT]) {
-        while (iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
-            skip(lexer);
-        }
+static bool space(int32_t c) {
+    return c == ' ' || (c >= '\t' && c <= '\r');
+}
 
-        if (!valid_symbols[NEWLINE]) { // skip newlines too
-            while (iswspace(lexer->lookahead)) {
-                skip(lexer);
-            }
-        }
-
-        // Leave signs to unary/binary expressions. Do not consume a range
-        // operator after an integer, even when it starts with a decimal digit.
-        bool integral = decimal_digits(lexer);
-        bool decimal = lexer->lookahead == '.';
-        if (decimal) {
-            advance(lexer);
-            if (lexer->lookahead == '.') return false;
-            if (!decimal_digits(lexer) && !integral) return false;
-        }
-        if (!decimal && !integral) goto newline;
-        if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
-            advance(lexer);
-            if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
-            if (!decimal_digits(lexer)) return false;
-        } else if (!decimal) {
-            return false;
-        }
-        if (lexer->lookahead == 'i' || lexer->lookahead == 'j' || lexer->lookahead == 'k') {
-            advance(lexer);
-        }
-        lexer->result_symbol = FLOAT;
-        return true;
+static bool scan_float(TSLexer *lexer) {
+    // Signs belong to expressions. The first dot of a range stays outside
+    // the number even when it follows a digit.
+    bool integral = decimal_digits(lexer);
+    bool decimal = lexer->lookahead == '.';
+    if (decimal) {
+        advance(lexer);
+        if (lexer->lookahead == '.') return false;
+        if (!decimal_digits(lexer) && !integral) return false;
     }
-
-    if (valid_symbols[NL_COMMA]) {
-        while (iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
-            skip(lexer);
-        }
-
-        if (lexer->lookahead == ',') {
-            advance(lexer);
-            lexer->result_symbol = NL_COMMA;
-            lexer->mark_end(lexer);
-            while (iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
-                advance(lexer);
-            }
-
-            if (lexer->lookahead == '\n') {
-                while (iswspace(lexer->lookahead)) {
-                    advance(lexer);
-                }
-                return lexer->lookahead != '}';
-            }
-        }
+    if (lexer->lookahead == 'e' || lexer->lookahead == 'E') {
+        advance(lexer);
+        if (lexer->lookahead == '+' || lexer->lookahead == '-') advance(lexer);
+        if (!decimal_digits(lexer)) return false;
+    } else if (!decimal) {
+        return false;
     }
+    if (lexer->lookahead == 'i' || lexer->lookahead == 'j' || lexer->lookahead == 'k')
+        advance(lexer);
+    lexer->result_symbol = FLOAT;
+    return true;
+}
 
-newline:
-    if (valid_symbols[NEWLINE]) {
-        while (iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
-            skip(lexer);
-        }
-
-        if (lexer->lookahead == '\n') {
+static bool scan_comment(TSLexer *lexer) {
+    advance(lexer);
+    if (lexer->lookahead != '*') return false;
+    advance(lexer);
+    unsigned depth = 1;
+    while (!lexer->eof(lexer)) {
+        int32_t c = lexer->lookahead;
+        advance(lexer);
+        if (c == '/' && lexer->lookahead == '*') {
             advance(lexer);
-            lexer->result_symbol = NEWLINE;
-            lexer->mark_end(lexer);
-
-            while (iswspace(lexer->lookahead)) advance(lexer);
-
-            if (lexer->lookahead == '{' && valid_symbols[BODY_NEWLINE]) {
-                lexer->result_symbol = BODY_NEWLINE;
+            depth++;
+        } else if (c == '*' && lexer->lookahead == '/') {
+            advance(lexer);
+            if (--depth == 0) {
+                lexer->result_symbol = BLOCK_COMMENT;
                 return true;
             }
-
-            // Continue a declaration or conditional across a line break.
-            // A brace can also begin an independent scope after an assignment.
-            const char *word = lexer->lookahead == 'w' ? "where" : "else";
-            for (; *word; word++) {
-                if (lexer->lookahead != *word) return true;
-                advance(lexer);
-            }
-            return !iswspace(lexer->lookahead);
         }
     }
+    return false;
+}
 
-    if (valid_symbols[BACKSLASH] && lexer->lookahead == '\\') {
+static bool scan_newline(TSLexer *lexer, bool body) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    while (space(lexer->lookahead)) advance(lexer);
+    // A brace after an assignment opens a new scope. Only a procedure
+    // signature can take this newline as part of its body.
+    lexer->result_symbol = body && lexer->lookahead == '{' ? BODY_NEWLINE : NEWLINE;
+    const char *word = lexer->lookahead == 'w' ? "where" : "else";
+    for (; *word; word++) {
+        if (lexer->lookahead != *word) return true;
         advance(lexer);
-        if (lexer->lookahead == '\r') advance(lexer);
-        if (lexer->lookahead == '\n') {
-            advance(lexer);
-            while (iswspace(lexer->lookahead)) {
-                advance(lexer);
-            }
-            lexer->result_symbol = BACKSLASH;
-            return true;
-        }
     }
+    return !space(lexer->lookahead);
+}
 
-    while (iswspace(lexer->lookahead)) {
+bool tree_sitter_odin_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid) {
+    while (space(lexer->lookahead)) {
+        if (lexer->lookahead == '\n' && valid[NEWLINE])
+            return scan_newline(lexer, valid[BODY_NEWLINE]);
         skip(lexer);
     }
 
-    if (valid_symbols[BLOCK_COMMENT] && lexer->lookahead == '/') {
+    int32_t c = lexer->lookahead;
+    if (valid[FLOAT] && ((c >= '0' && c <= '9') || c == '.'))
+        return scan_float(lexer);
+    if (c == '/' && valid[BLOCK_COMMENT]) return scan_comment(lexer);
+    if (c == '\\' && valid[BACKSLASH]) {
         advance(lexer);
-        if (lexer->lookahead != '*') {
-            return false;
-        }
+        if (lexer->lookahead == '\r') advance(lexer);
+        if (lexer->lookahead != '\n') return false;
         advance(lexer);
-
-        if (lexer->lookahead == '"') {
-            return false;
-        }
-
-        bool after_star = false;
-        unsigned nesting_depth = 1;
-        for (;;) {
-            switch (lexer->lookahead) {
-                case '\0':
-                    return false;
-                case '*':
-                    advance(lexer);
-                    after_star = true;
-                    break;
-                case '/':
-                    if (after_star) {
-                        advance(lexer);
-                        after_star = false;
-                        nesting_depth--;
-                        if (nesting_depth == 0) {
-                            lexer->result_symbol = BLOCK_COMMENT;
-                            return true;
-                        }
-                    } else {
-                        advance(lexer);
-                        after_star = false;
-                        if (lexer->lookahead == '*') {
-                            nesting_depth++;
-                            advance(lexer);
-                        }
-                    }
-                    break;
-                default:
-                    advance(lexer);
-                    after_star = false;
-                    break;
-            }
-        }
+        lexer->result_symbol = BACKSLASH;
+        return true;
     }
-
+    if (c == ',' && valid[NL_COMMA]) {
+        advance(lexer);
+        lexer->mark_end(lexer);
+        while (space(lexer->lookahead) && lexer->lookahead != '\n') advance(lexer);
+        if (lexer->lookahead != '\n') return false;
+        while (space(lexer->lookahead)) advance(lexer);
+        lexer->result_symbol = NL_COMMA;
+        return lexer->lookahead != '}';
+    }
     return false;
 }
 

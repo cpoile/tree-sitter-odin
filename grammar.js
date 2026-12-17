@@ -31,12 +31,15 @@ const PREC = {
   MEMBER: 18,
   MATRIX: 19,
   VARIADIC: 20,
+  TYPE_CALL: 21,
 };
 
 module.exports = grammar({
   name: 'odin',
 
   conflicts: $ => [
+    [$.struct_declaration, $.struct_type],
+    // Modifiers can belong to an enclosing statement or its operand.
     [$.matrix],
     [$.procedure_declaration, $.call_expression],
     [$.using_statement, $.assignment_statement],
@@ -44,12 +47,10 @@ module.exports = grammar({
     [$.matrix_type],
     [$._expression_no_tag, $.struct, $.call_expression],
     [$.pointer_type],
-    [$.field, $.struct_member],
-    [$.field, $.type, $.struct_member],
     [$.bit_set_type, $.bit_set],
     [$._expression_no_tag, $.type],
     [$._expression_no_tag, $.type, $.struct],
-    [$.type, $.struct_member],
+    [$.type, $.field],
     [$.type_expression, $.specialized_type],
     [$.procedure, $._procedure_type],
     // Array prefixes may be tagged or appear inside a tagged expression.
@@ -200,19 +201,24 @@ module.exports = grammar({
 
     _layout_tag: $ => seq($.tag, optional(choice($.identifier, $.number, $.parenthesized_expression))),
 
-    struct_declaration: $ => seq(
+    struct_declaration: $ => prec.dynamic(2, seq(
       optional($.attributes),
       $.expression,
       '::',
+      $._record,
+    )),
+
+    // Share the field list so a named struct and an inline type only need
+    // to be distinguished once, at the closing brace.
+    _record: $ => seq(
       'struct',
       optional($.polymorphic_parameters),
       repeat($._layout_tag),
       optional($.where_clause),
       '{',
-      optional(seq(
-        commaSep1($.field),
-        optional(','),
-      )),
+      // A record has either named fields or positional types. Mixing these
+      // made x, y: int ambiguous when reparsing after a nearby edit.
+      optional(seq(choice(commaSep1($.field), commaSep1($.type)), optional(','))),
       '}',
     ),
 
@@ -827,26 +833,7 @@ module.exports = grammar({
       ')',
     ),
 
-    struct_type: $ => prec(1, seq(
-      'struct',
-      optional($.polymorphic_parameters),
-      repeat($._layout_tag),
-      '{', optional($._struct_members), '}',
-    )),
-
-    _struct_members: $ => seq(
-      commaSep1(choice($.struct_member, $.type)),
-      optional(','),
-    ),
-
-    struct_member: $ => seq(
-      commaSep1(seq(optional($.tag), optional('using'), $.identifier)),
-      ':',
-      optional($.tag),
-      $.type,
-      optional($.string),
-
-    ),
+    struct_type: $ => $._record,
 
     enum_type: $ => seq(
       'enum',
@@ -880,7 +867,7 @@ module.exports = grammar({
 
     empty_type: _ => '!',
 
-    polymorphic_type: $ => prec(22, seq(
+    polymorphic_type: $ => prec(PREC.TYPE_CALL, seq(
       choice($.identifier, $.field_type), '(',
       commaSep1(seq(optional(seq($.identifier, '=')), choice($.expression, $.constant_type))),
       optional(','), ')',

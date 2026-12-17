@@ -1,0 +1,58 @@
+==================
+Directives, slices and implicit declarations
+==================
+
+f :: proc() {
+    x: = path.dir(#directory[:len(#directory)-1])
+    using copy := original
+    when flag do run()
+    else when other do skip()
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (var_declaration
+          (identifier)
+          (member_expression
+            (identifier)
+            (call_expression
+              (identifier)
+              (slice_expression
+                (tag)
+                (binary_expression
+                  (call_expression
+                    (identifier)
+                    (tag))
+                  (number))))))
+        (assignment_statement
+          (identifier)
+          (identifier))
+        (when_statement
+          (identifier)
+          (call_expression
+            (identifier))
+          (else_when_clause
+            (identifier)
+            (call_expression
+              (identifier))))))))
+
+==================
+Comments beginning with quotes and nested delimiters
+==================
+
+/*"start" /* a */ end*/
+value :: 1
+
+---
+
+(source_file
+  (block_comment)
+  (const_declaration
+    (identifier)
+    (number)))

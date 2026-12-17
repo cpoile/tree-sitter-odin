@@ -2486,6 +2486,10 @@
           "named": true
         },
         {
+          "type": "type",
+          "named": true
+        },
+        {
           "type": "where_clause",
           "named": true
         }
@@ -2508,33 +2512,6 @@
     }
   },
   {
-    "type": "struct_member",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "string",
-          "named": true
-        },
-        {
-          "type": "tag",
-          "named": true
-        },
-        {
-          "type": "type",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "struct_type",
     "named": true,
     "fields": {},
@@ -2542,6 +2519,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "field",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true
@@ -2559,15 +2540,15 @@
           "named": true
         },
         {
-          "type": "struct_member",
-          "named": true
-        },
-        {
           "type": "tag",
           "named": true
         },
         {
           "type": "type",
+          "named": true
+        },
+        {
+          "type": "where_clause",
           "named": true
         }
       ]

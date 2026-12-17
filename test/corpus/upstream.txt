@@ -151,11 +151,11 @@ f :: proc() {
       (identifier)
       (type
         (struct_type
-          (struct_member
+          (field
             (identifier)
             (type
               (struct_type
-                (struct_member
+                (field
                   (identifier)
                   (type
                     (identifier))))))))))

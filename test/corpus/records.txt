@@ -1,0 +1,45 @@
+==================
+Grouped fields stay together after a comment
+==================
+
+State :: struct {
+    a: int, // first
+    x, y: int,
+    nested: struct { s, t: bool },
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (field (identifier) (type (identifier)))
+    (comment)
+    (field (identifier) (identifier) (type (identifier)))
+    (field
+      (identifier)
+      (type
+        (struct_type
+          (field (identifier) (identifier) (type (identifier))))))))
+
+==================
+Bare ellipsis requires an operand
+:error
+==================
+
+f :: proc() { v: Foo(..) }
+
+---
+
+(source_file)
+
+==================
+Incomplete imaginary exponent
+:error
+==================
+
+x :: 1ei
+
+---
+
+(source_file)
