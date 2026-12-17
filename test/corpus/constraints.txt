@@ -113,3 +113,66 @@ pick :: proc(x: Maybe(Box($T))) -> T {
         (return_statement
           (member_expression
             (identifier)))))))
+
+==================
+Where call and control-flow headers open blocks instead of literals
+==================
+
+unlerp :: proc(a, b, x: $T) -> T where !is_array(T) {
+    return (x - a) / (b - a)
+}
+check :: proc() {
+    when FLAG {
+        visit()
+    }
+    {
+        next()
+    }
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (identifier)
+          (identifier)
+          (type
+            (constant_type
+              (type
+                (identifier))))))
+      (type
+        (identifier))
+      (where_clause
+        (unary_expression
+          (call_expression
+            (identifier)
+            (identifier))))
+      (block
+        (return_statement
+          (binary_expression
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (identifier))))))))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (when_statement
+          (identifier)
+          (block
+            (call_expression
+              (identifier))))
+        (block
+          (call_expression
+            (identifier)))))))

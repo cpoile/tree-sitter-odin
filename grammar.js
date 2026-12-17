@@ -48,8 +48,6 @@ module.exports = grammar({
     [$.procedure, $._procedure_type],
     // Array prefixes may be tagged or appear inside a tagged expression.
     [$.array_type],
-    // A parameterized compound literal shares its prefix with a call.
-    [$._expression_no_tag, $.struct],
     // A comma after an identifier can continue a tuple or a group of names.
     [$.type, $.named_type],
   ],
@@ -857,7 +855,10 @@ module.exports = grammar({
       $.uninitialized,
     )),
 
-    struct: $ => seq(
+    // Lower precedence than _expression_no_tag so a brace after an
+    // if/for/when/switch/where header opens its block instead of splitting
+    // as a compound literal.
+    struct: $ => prec(-1, seq(
       optional(choice(
         $.array_type,
         $.parenthesized_expression,
@@ -871,7 +872,7 @@ module.exports = grammar({
         optional(','),
       )),
       '}',
-    ),
+    )),
 
     map: $ => seq(
       'map',
