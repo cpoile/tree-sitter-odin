@@ -1,7 +1,6 @@
 # tree-sitter-odin
 
-[Odin](https://odin-lang.org) grammar for [tree-sitter](https://tree-sitter.github.io)
-(`odin-correctness` branch).
+[Odin](https://odin-lang.org) grammar for [tree-sitter](https://tree-sitter.github.io).
 
 Companion Emacs mode: [cpoile/odin-ts-mode](https://github.com/cpoile/odin-ts-mode).
 
@@ -43,7 +42,7 @@ cc -O2 -dynamiclib -Isrc src/parser.c src/scanner.c -o "$dest/odin-new.dylib" &&
 Compared against the fork starting point (`f0890f8`) across the Odin compiler
 distribution (`base`, `core`, `vendor`, `examples`, `tests`) and local projects:
 
-| Corpus | Files | Errors (`f0890f8`) | Remaining (`odin-correctness`) |
+| Corpus | Files | Errors (`f0890f8`) | Remaining (`master`) |
 | --- | ---: | ---: | ---: |
 | Odin `709b1cf510` | 3,347 | 195 | 3* |
 | Odin `534c79eed` | 3,503 | 238 | 5* |
