@@ -27,7 +27,7 @@ static bool decimal_digits(TSLexer *lexer) {
     return true;
 }
 
-static bool space(int32_t c) {
+static inline bool space(int32_t c) {
     return c == ' ' || (c >= '\t' && c <= '\r');
 }
 
@@ -59,8 +59,9 @@ static bool scan_comment(TSLexer *lexer) {
     if (lexer->lookahead != '*') return false;
     advance(lexer);
     unsigned depth = 1;
-    while (!lexer->eof(lexer)) {
+    for (;;) {
         int32_t c = lexer->lookahead;
+        if (c == 0 && lexer->eof(lexer)) return false;
         advance(lexer);
         if (c == '/' && lexer->lookahead == '*') {
             advance(lexer);
@@ -73,7 +74,6 @@ static bool scan_comment(TSLexer *lexer) {
             }
         }
     }
-    return false;
 }
 
 static bool scan_newline(TSLexer *lexer, bool body) {
@@ -92,14 +92,18 @@ static bool scan_newline(TSLexer *lexer, bool body) {
 }
 
 bool tree_sitter_odin_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid) {
-    while (space(lexer->lookahead)) {
-        if (lexer->lookahead == '\n' && valid[NEWLINE])
-            return scan_newline(lexer, valid[BODY_NEWLINE]);
-        skip(lexer);
+    if (valid[NEWLINE]) {
+        while (space(lexer->lookahead)) {
+            if (lexer->lookahead == '\n')
+                return scan_newline(lexer, valid[BODY_NEWLINE]);
+            skip(lexer);
+        }
+    } else {
+        while (space(lexer->lookahead)) skip(lexer);
     }
 
     int32_t c = lexer->lookahead;
-    if (valid[FLOAT] && ((c >= '0' && c <= '9') || c == '.'))
+    if (((unsigned)(c - '0') <= 9 || c == '.') && valid[FLOAT])
         return scan_float(lexer);
     if (c == '/' && valid[BLOCK_COMMENT]) return scan_comment(lexer);
     if (c == '\\' && valid[BACKSLASH]) {
