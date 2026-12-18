@@ -27,39 +27,38 @@ tree-sitter generate --abi 14
 tree-sitter test
 ```
 
-Install the shared library for Emacs on macOS (on Linux, use `-shared -fPIC`
-and `.so`):
+Build and install the shared library for Emacs on macOS (on Linux, use
+`-shared -fPIC` and `.so`):
 
 ```sh
 dest="$HOME/.emacs.d/tree-sitter"
 mkdir -p "$dest"
-cc -O2 -dynamiclib -Isrc src/parser.c src/scanner.c -o "$dest/odin-new.dylib" &&
-  mv "$dest/odin-new.dylib" "$dest/libtree-sitter-odin.dylib"
+cc -O2 -dynamiclib -Isrc src/parser.c src/scanner.c -o "$dest/libtree-sitter-odin.dylib"
 ```
 
 ## Coverage
 
-Compared against the fork starting point (`f0890f8`) across the Odin compiler
-distribution (`base`, `core`, `vendor`, `examples`, `tests`) and local projects:
+Compared against the fork base (`f0890f8`) across the Odin compiler repository
+(`base`, `core`, `vendor`, `examples`, `tests`):
 
 | Corpus | Files | Errors (`f0890f8`) | Remaining (`master`) |
 | --- | ---: | ---: | ---: |
 | Odin `709b1cf510` | 3,347 | 195 | 3* |
 | Odin `534c79eed` | 3,503 | 238 | 5* |
-| Additional local projects | 641 | 44 | 4* |
 
-\*Remaining files are negative test fixtures (`tests/issues`) or malformed/non-Odin files.
+\*Remaining files are negative test fixtures under `tests/issues` (or an
+upstream-fixed doc syntax typo in `709b1cf510`).
 
 ## Benchmarks
 
 `test/benchmark.c` and `test/compare.py` time in-memory full parses and midpoint
-single-character incremental edits (`VERIFY=1` verifies incremental/fresh AST
-equivalence — 0 mismatches across all 3,331 eligible files):
+single-character incremental edits (`VERIFY=1` checks that every incremental
+reparse matches a fresh parse — 0 mismatches across 3,331 eligible files):
 
 ```sh
-cc -O2 -I/opt/homebrew/include -Isrc test/benchmark.c src/parser.c src/scanner.c \
-  -L/opt/homebrew/lib -ltree-sitter -o /tmp/bench_odin
-VERIFY=1 /tmp/bench_odin < /tmp/odin_files > /tmp/run1
+cc -O2 -Isrc test/benchmark.c src/parser.c src/scanner.c \
+  $(pkg-config --cflags --libs tree-sitter) -o bench_odin
+find "$ODIN_ROOT" -name '*.odin' | VERIFY=1 ./bench_odin > run1.txt
 ```
 
 Interleaved 3-pass medians across 3,136 comparable files from Odin `709b1cf510`
@@ -67,7 +66,7 @@ Interleaved 3-pass medians across 3,136 comparable files from Odin `709b1cf510`
 
 | Revision | Full p50 | Full p95 | Edit p50 | Edit p95 |
 | --- | ---: | ---: | ---: | ---: |
-| Starting point (`f0890f8`) | 0.218 | 2.850 | 0.019 | 0.186 |
+| Fork base (`f0890f8`) | 0.218 | 2.850 | 0.019 | 0.186 |
 | Syntax coverage (`dc1c137`) | 0.243 | 3.234 | 0.024 | 0.281 |
 | Shared record grammar & scanner (`0ead960`) | 0.232 | 3.035 | 0.016 | 0.155 |
-| Final optimization pass (`6d6cc63`) | **0.202** | **2.611** | **0.014** | **0.138** |
+| Current (`master`) | **0.202** | **2.611** | **0.014** | **0.138** |
